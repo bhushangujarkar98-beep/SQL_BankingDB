@@ -619,3 +619,62 @@ select accounttype, sum(balance) as NoOfAccount
    select transactiontype,sum(amount) as TotalAmount
    from transaction
    group by transactiontype;
+   
+     -- Find total accounts for branch and accounttype
+   select * from accounts;
+   select branchid, accounttype ,count(*) as TotalAccount
+   from accounts
+   group by branchid,accounttype
+   order by TotalAccount desc;
+   
+   
+   -- Having Clause
+   -- Find transaction type where totalamount for that transactiontype exceeds 20k
+   select transactiontype,sum(amount) as TotalAmount
+   from transaction
+   group by transactiontype
+   having TotalAmount>20000;
+   
+   
+   select transactiontype,sum(amount) as TotalAmount
+   from transaction
+   group by transactiontype
+   having TotalAmount>10000 and transactiontype="deposit";
+   
+   
+   -- Find the number of customers joined according to year from the customers table
+  select * from customers;
+  select year(accountcreationdate) as years , count(*) as totalcustomers 
+  from customers
+  group by years
+  order by totalcustomers desc;
+  
+  
+  -- Find total loan amount for all the customers 
+  select * from loans;
+  select customerid ,sum(loanammount) as TotalLoanAmount
+  from loans
+  group by customerid
+  order by customerid;
+  
+  
+  -- Display distinct branchids from accounts where balance is greater than 30k
+  select * from accounts;
+  select distinct branchid,balance from accounts
+  where balance>30000;
+  
+  
+  -- Display all saving account belonging to branch 1 or 3
+  select * from accounts;
+  select * from accounts
+  where accounttype="savings" and branchid=1 or branchid= 3;
+  
+  
+  -- Find the average balance of current accounts for each branch.Display only branches where the average balance exceeds 40k
+  select * from accounts;
+  select branchid ,accounttype,avg(balance) as AvgBalance from accounts
+  where accounttype="current" 
+  group by branchid;
+  
+  
+ 
