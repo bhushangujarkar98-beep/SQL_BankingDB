@@ -676,5 +676,411 @@ select accounttype, sum(balance) as NoOfAccount
   where accounttype="current" 
   group by branchid;
   
+   -- JOINS
+  -- A join combines related rows from different table based on a common column
+  -- 1. INNER JOIN
+  -- Matches rows that exist in both the tables
   
+  
+  -- Find all customers who have accounts and show their balance
+  select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  inner join accounts a
+  on c.customerid=a.customerid;
+  
+  
+   select * 
+  from customers c 
+  inner join accounts a
+  on c.customerid=a.customerid;
+  
+  
+  -- Find all the customers who have loans
+  -- output shoul contain firstname,lastname,phone,loanamount
+  select * from customers;
+  select * from loans;
+  select c.firstname,c.lastname,c.phone,l.loanammount
+  from customers c
+  inner join loans l
+  on c.customerid=l.customerid;
+  
+   
+   select c.firstname,c.lastname,c.phone,l.loanammount
+  from customers c
+  join loans l -- by default mysql uses inner join if you didnt mention join name
+  on c.customerid=l.customerid;
+
+-- get  customerid, customername, accounttype, balance, branch name for related tables
+select c.customerid,
+concat_ws(' ', c.firstname, c.lastname) as customername,
+a.accounttype,
+a.balance,
+b.branchname
+from customers c
+join 
+accounts a on c.customerid = a.customerid
+join 
+branches b on a.branchid = b.branchid
+order by c.customerid;
+
+-- LEFT join
+-- Returns all rows from the left table, and matched rows from the right
+-- get data for all customers and show their values
+
+  select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  left join accounts a
+  on c.customerid=a.customerid;
+  
+  -- Find customers who are registered  but dont have accounts.
+  
+    select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  left join accounts a
+  on c.customerid=a.customerid
+  where a.accounttype is null and a.balance is null;
+  
+   select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  left join accounts a
+  on c.customerid=a.customerid
+  where a.accountid is null;
+  
+  -- RIGHT JOIN
+   SELECT 
+    c.customerid,
+    c.firstname,
+    c.lastname,
+    a.accounttype,
+    a.balance
+FROM
+    customers c
+        RIGHT JOIN
+    accounts a ON c.customerid = a.customerid;
+    
+    -- FULL OUTER JOIN      
+    select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  left join accounts a
+  on c.customerid=a.customerid
+  Union 
+   select c.customerid,c.firstname,c.lastname,a.accounttype,a.balance 
+  from customers c 
+  right join accounts a
+  on c.customerid=a.customerid;
+  
+    -- cross join 
+  select * from customers c
+  cross join accounts a;
+  
+  -- Find the no. of accounts held by each customer.
+  
+  select c.customerid, c.firstname,c.lastname,count(a.accounttype) as noofaccounts
+  from customers c
+ left join accounts a
+  on c.customerid = a.customerid
+  group by customerID;
+  
+  -- find the no. of customers for each account type.
+SELECT accounttype, count(*)
+FROM Accounts
+GROUP BY accounttype;
+
+select a.accounttype, count(a.customerid) as totalcustomers
+from accounts a 
+left join customers c
+on a.customerid = c.customerid
+group by a.accounttype;
+
+-- Find the customers who have more than one accounts
+ select c.customerid, c.firstname,c.lastname,count(a.accounttype) as noofaccounts
+  from customers c
+ left join accounts a
+  on c.customerid = a.customerid
+  group by customerID
+  having noofaccounts >1;
+  
+  -- Find the customers who have never performed a transaction.
+  
+SELECT c.customerid, c.firstname, c.lastname, a.accountid,t.transactionid
+FROM Customers c
+right join accounts a
+on c.customerid = a.customerid
+left join transaction t
+on a.accountid =t.accountid
+where t.transactionid is null;
+
+-- SELF JOIN
+-- Not a new keyboard - just a regular join where a table is joined to itself,
+-- using two aliases. perfect for hierarchies: here, matching each
+-- employee to their manager, who is also an employee.
+create table employees (
+employeeID int primary key,
+employeename varchar(50) not null,
+managerID int,
+department varchar(50),
+salary decimal(10,2),
+joiningDate date,
+branchID int, 
+foreign key (managerID)
+references employees(employeeid),
+foreign key (branchId)
+references branches(branchID)
+);
+desc employees;
+select * from branches;
+INSERT INTO Employees
+    (EmployeeID, EmployeeName, ManagerID, Department, Salary, JoiningDate, BranchID)
+VALUES
+    (1, 'Rajesh Sharma', NULL, 'Management', 120000.00, '2018-04-15', 1),
+    (2, 'Priya Patel', 1, 'Human Resources', 75000.00, '2019-06-10', 2),
+    (3, 'Amit Kumar', 1, 'Finance', 82000.00, '2020-01-20', 3),
+    (4, 'Sneha Verma', 1, 'IT', 95000.00, '2019-09-05', 4),
+    (5, 'Rahul Singh', 1, 'Sales', 78000.00, '2021-03-12', 5),
+
+    (6, 'Neha Joshi', 2, 'Human Resources', 55000.00, '2021-07-19', 1),
+    (7, 'Vikas Gupta', 2, 'Human Resources', 52000.00, '2022-02-14', 2),
+    (8, 'Pooja Mehta', 3, 'Finance', 60000.00, '2021-11-08', 3),
+    (9, 'Suresh Yadav', 3, 'Finance', 58000.00, '2022-05-16', 4),
+    (10, 'Anjali Deshmukh', 4, 'IT', 72000.00, '2020-08-24', 5),
+
+    (11, 'Rohan Kulkarni', 4, 'IT', 68000.00, '2021-10-11', 1),
+    (12, 'Kavita Rao', 4, 'IT', 65000.00, '2022-01-17', 2),
+    (13, 'Arjun Malhotra', 5, 'Sales', 57000.00, '2022-06-20', 3),
+    (14, 'Meena Shah', 5, 'Sales', 59000.00, '2021-12-06', 4),
+    (15, 'Deepak Thakur', 5, 'Sales', 54000.00, '2023-01-09', 5),
+
+    (16, 'Nitin Pawar', 6, 'Human Resources', 42000.00, '2023-04-18', 1),
+    (17, 'Swati Mishra', 7, 'Human Resources', 40000.00, '2023-07-03', 2),
+    (18, 'Manish Jain', 8, 'Finance', 45000.00, '2023-02-27', 3),
+    (19, 'Komal Sinha', 9, 'Finance', 43000.00, '2023-08-14', 4),
+    (20, 'Akash Bansal', 10, 'IT', 50000.00, '2023-05-22', 5);
+    
+select * from employees;
+
+select e.employeeid, e.employeename as employeename, m.employeename as managername
+from employees e
+left join employees m
+on e.managerid = m.employeeid;
+
+-- include branch name also
+
+select e.employeeid, e.employeename as employeename, m.employeename as managername,
+b.branchname
+from employees e
+left join employees m
+on e.managerid = m.employeeid
+join branches b
+on e.branchid = b.branchid
+order by e.employeeid;
+
+-- find all the employees who reports to sneha verma
+
+select e.employeeid, e.employeename as employeename, m.employeename as managername
+from employees e
+left join employees m
+  on e.managerid = m.employeeid
+where m.employeename = 'Sneha Verma';
+
+-- find employees who does not have any manager
+
+select e.employeeid, e.employeename as employeename, m.employeename as managername
+from employees e
+left join employees m
+  on e.managerid = m.employeeid
+  where m.employeename is null;
+  
+  -- SUBQUERIES
+  -- Find all customers having balance more than the average balance 
+  select * from accounts;
+  select avg(balance) from accounts;
+
+select customerid, balance, accounttype from accounts
+where balance > 40642;
+
+
+SELECT 
+    customerid, balance, accounttype
+FROM
+    accounts
+WHERE
+    balance > (SELECT 
+            AVG(balance)
+        FROM
+            accounts);
+
+
+-- Find all customers having balance more than the average balance 
+  -- in the saving account.
+  
+  select avg(balance) from accounts
+  where accounttype= "savings";
+  
+select c.firstname, a.balance from customers c
+join accounts a
+on c.customerid = a. customerid
+where a. accounttype = "savings";
+
+-- SCALAR SUBQUERY
+-- A scalar subquery returns exactly one row and one column
+
+select * from accounts;
+select customerid, accountid, accounttype, balance
+from accounts
+where balance > (select avg(balance) from accounts where accounttype = "savings")
+&& accounttype = "savings";
+
+select c.customerid,c.firstname, a.accountid, a.accounttype, a.balance
+from accounts a
+left join customers c
+on a.customerid = c.customerid
+where balance > (select avg(balance) from accounts where accounttype = "savings")
+&& accounttype = "savings";
+
+-- 24/11/26
+
+-- find accounts having the highest balance
+
+select * from accounts;
+select customerid, accounttype, balance
+from accounts
+where balance = (select max(balance) from accounts);
+
+-- find customers whose year of birth is earlier than the average year of birth of all customers.
+select * from customers;
+SELECT customerid, firstname,lastname, dateofbirth
+FROM customers
+where year(dateofbirth) < (select avg(year(dateofbirth)) from customers);
+
+-- multiple row sub query
+-- a multiple row subquery returns more than one row , usually a single column.
+
+
+select * from loans;
+select c.customerid, c.firstname,l.loanammount
+from customers c
+join loans l
+on c.customerid = l.customerid;
+
+select customerid ,firstname from customers
+where customerid in
+(select customerid from loans);
+
+-- Find all customers who have at least one savings account
+
+select customerid, firstname from customers where customerid in
+(select customerid from accounts where accounttype = "savings");
+
+select* from accounts;
+
+-- update customer id to 114 where 
+
+update accounts set customerid = 114
+where accountid = 1014;
+
+-- update account type of account id 1009 to current.
+ update accounts set accounttype = "current"
+ where accountid = 1009;
+
+-- update balance to 1100 for account id id 1008
+update accounts set balance = 1100
+where accountid = 1008;
+
+-- update branch id to 5 for accountid 1012
+update accounts set branchid = 5
+where accountid = 1012;
+
+select * from branches;
+
+-- add account creation date for customerid 109
+
+update customers set accountcreationdate = "2026-01-12"
+where customerid = 109;
+
+-- add loanamount 200000 for loanid = 507
+
+update loans set loanammount = 200000
+where loanid = 507;
+
+update loans set customerid = 104
+where loanid =509;
+
+select * from transaction;
+update transaction set amount = 6500
+where transactionid = 7; 
+
+update transaction set transactiontype = "withdrawl"
+where transactionid = 10;
+
+update transaction set accountid = 1006
+where transactionid = 13;
+
+-- find all the customers who have an account in branchid = 1.
+SELECT 
+    customerid, firstname, lastname
+FROM
+    customers
+WHERE
+    customerid IN (SELECT 
+            customerid
+        FROM
+            accounts
+        WHERE
+            branchid = 1);
+            
+            
+-- 25/11/26
+-- USE ANY and find all the accounts whose balance is greater than any account in the branch id = 1
+
+select accountid, accounttype, balance, customerid
+from accounts
+where balance > any (
+select balance from accounts where branchid=1
+);
+
+
+-- USE ALL and find all the accounts whose balance is greater than any account in the branch id = 1
+select accountid, accounttype, balance, customerid
+from accounts
+where balance > all (
+select balance from accounts where branchid=1
+);
+ 
+-- Find the branch with highest average account balance
+
+select branchid, avg(balance) as avgbalance from 
+accounts 
+group by Branchid
+order by avgbalance desc
+limit 1;
+
+select branchid,avg(balance) as avgbal from accounts
+group by branchid
+having avgbal > (
+select max(avgbalance) from
+(select avg(balance) as avgbalance from accounts
+group by branchid) as t);
+
+select max(avgbalance) from
+(select avg(balance) as avgbalance from accounts
+group by branchid) as t;
+
+-- CORRELATED SUBQUERY 
+-- A correlated subquery references one or more column from the outer query.
+-- It cannot execte independently and runs once for each row of the outer query.
+
+-- Find accounts whose balance is greater than
+-- the average balance of their respective branch
+
+select a.accountid, a.branchid
+from accounts a 
+where a.balance > (
+select avg(balance)
+from accounts
+where branchid =a.branchid
+);
+
+-- Q1.find the employees whose salary is greater than
+-- the average salary of their respective department
+-- Q2 find customers who have more than one account
  
